@@ -10,6 +10,12 @@ import type {
 } from '@/types/menu';
 import { supabase } from '@/lib/supabase';
 
+// All primary keys are text with no database default (IDs were migrated from
+// uuid to text) — every insert must supply one.
+function withId<T extends Record<string, unknown>>(row: T): T & { id: string } {
+  return { id: crypto.randomUUID(), ...row } as T & { id: string };
+}
+
 // ──────────────────────────────────────────────────────────────
 // Admin Repository — CRUD operations for the CMS
 // All operations require an authenticated admin session.
@@ -28,7 +34,7 @@ export async function adminGetCategories(): Promise<Category[]> {
 }
 
 export async function adminCreateCategory(cat: Omit<Category, 'id' | 'created_at' | 'updated_at'>): Promise<Category> {
-  const { data, error } = await supabase.from('categories').insert(cat).select().single();
+  const { data, error } = await supabase.from('categories').insert(withId(cat as unknown as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as Category;
 }
@@ -83,9 +89,7 @@ export async function adminGetMenuItem(id: string) {
 }
 
 export async function adminCreateMenuItem(item: Partial<MenuItemRow>): Promise<MenuItemRow> {
-  // menu_items.id is a text PK with no database default — generate one app-side
-  const payload = { id: crypto.randomUUID(), ...item };
-  const { data, error } = await supabase.from('menu_items').insert(payload).select().single();
+  const { data, error } = await supabase.from('menu_items').insert(withId(item as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as MenuItemRow;
 }
@@ -114,7 +118,7 @@ export async function adminGetServings(menuItemId: string): Promise<Serving[]> {
 }
 
 export async function adminCreateServing(serving: Partial<Serving>): Promise<Serving> {
-  const { data, error } = await supabase.from('servings').insert(serving).select().single();
+  const { data, error } = await supabase.from('servings').insert(withId(serving as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as Serving;
 }
@@ -147,7 +151,7 @@ export async function adminUpsertNutrition(n: Partial<Nutrition>): Promise<Nutri
     if (error) throw error;
     return data as Nutrition;
   }
-  const { data, error } = await supabase.from('nutrition').insert(n).select().single();
+  const { data, error } = await supabase.from('nutrition').insert(withId(n as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as Nutrition;
 }
@@ -169,7 +173,7 @@ export async function adminGetMicronutrients(menuItemId: string): Promise<Micron
 }
 
 export async function adminCreateMicronutrient(m: Partial<Micronutrient>): Promise<Micronutrient> {
-  const { data, error } = await supabase.from('micronutrients').insert(m).select().single();
+  const { data, error } = await supabase.from('micronutrients').insert(withId(m as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as Micronutrient;
 }
@@ -198,7 +202,7 @@ export async function adminGetIngredients(menuItemId: string): Promise<Ingredien
 }
 
 export async function adminCreateIngredient(i: Partial<Ingredient>): Promise<Ingredient> {
-  const { data, error } = await supabase.from('ingredients').insert(i).select().single();
+  const { data, error } = await supabase.from('ingredients').insert(withId(i as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as Ingredient;
 }
@@ -226,7 +230,7 @@ export async function adminGetDietaryTags(menuItemId: string): Promise<DietaryTa
 }
 
 export async function adminCreateDietaryTag(d: Partial<DietaryTag>): Promise<DietaryTag> {
-  const { data, error } = await supabase.from('dietary_tags').insert(d).select().single();
+  const { data, error } = await supabase.from('dietary_tags').insert(withId(d as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as DietaryTag;
 }
@@ -248,7 +252,7 @@ export async function adminGetAllergens(menuItemId: string): Promise<Allergen[]>
 }
 
 export async function adminCreateAllergen(a: Partial<Allergen>): Promise<Allergen> {
-  const { data, error } = await supabase.from('allergens').insert(a).select().single();
+  const { data, error } = await supabase.from('allergens').insert(withId(a as Record<string, unknown>)).select().single();
   if (error) throw error;
   return data as Allergen;
 }
