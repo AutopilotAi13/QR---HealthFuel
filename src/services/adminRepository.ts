@@ -83,7 +83,9 @@ export async function adminGetMenuItem(id: string) {
 }
 
 export async function adminCreateMenuItem(item: Partial<MenuItemRow>): Promise<MenuItemRow> {
-  const { data, error } = await supabase.from('menu_items').insert(item).select().single();
+  // menu_items.id is a text PK with no database default — generate one app-side
+  const payload = { id: crypto.randomUUID(), ...item };
+  const { data, error } = await supabase.from('menu_items').insert(payload).select().single();
   if (error) throw error;
   return data as MenuItemRow;
 }

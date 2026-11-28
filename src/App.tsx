@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '@/lib/auth';
+import { MenuBootProvider } from '@/lib/menuBoot';
+import Preloader from '@/components/Preloader';
 import MenuPage from '@/pages/MenuPage';
 import CategoryPage from '@/pages/CategoryPage';
 import ItemDetailPage from '@/pages/ItemDetailPage';
@@ -16,7 +18,9 @@ import { AdminErrorBoundary } from '@/components/admin/AdminErrorBoundary';
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <MenuBootProvider>
+        <Preloader />
+        <BrowserRouter>
         <Routes>
           {/* Customer routes */}
           <Route path="/" element={<Navigate to="/menu" replace />} />
@@ -34,6 +38,7 @@ function App() {
           <Route path="/admin/settings" element={<AdminErrorBoundary><ProtectedRoute><AdminSettings /></ProtectedRoute></AdminErrorBoundary>} />
         </Routes>
       </BrowserRouter>
+        </MenuBootProvider>
     </AuthProvider>
   );
 }

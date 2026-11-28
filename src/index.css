@@ -47,6 +47,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .preloader-ring {
+    animation: none !important;
+  }
+}
+
 @layer components {
   .divider-thin {
     @apply border-charcoal-700/60;

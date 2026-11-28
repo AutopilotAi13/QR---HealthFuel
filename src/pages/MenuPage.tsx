@@ -6,37 +6,16 @@ import SearchBar from '@/components/SearchBar';
 import CategoryNav from '@/components/CategoryNav';
 import PersonalizedNutritionBanner from '@/components/PersonalizedNutritionBanner';
 import MenuItemRow from '@/components/MenuItemRow';
-import { LoadingState, EmptyState, ErrorState } from '@/components/StateViews';
-import { getFullMenu, searchMenuItems } from '@/services/menuService';
-import type { CategoryWithItems, MenuItemWithRelations } from '@/types/menu';
+import { EmptyState } from '@/components/StateViews';
+import { searchMenuItems } from '@/services/menuService';
+import type { MenuItemWithRelations } from '@/types/menu';
 import { BRAND } from '@/types/menu';
+import { useMenuBoot } from '@/lib/menuBoot';
 
 export default function MenuPage() {
-  const [menu, setMenu] = useState<CategoryWithItems[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const { menu, ready, error } = useMenuBoot();
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState<MenuItemWithRelations[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getFullMenu()
-      .then((data) => {
-        if (active) {
-          setMenu(data);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setError(true);
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Debounced search
   useEffect(() => {
@@ -58,17 +37,8 @@ export default function MenuPage() {
 
   const categories = useMemo(() => menu.map((c) => ({ id: c.id, name: c.name, slug: c.slug, sort_order: c.sort_order, active: c.active })), [menu]);
 
-  if (loading) return (
-    <div className="min-h-screen">
-      <LoadingState message="Loading your nutrition menu..." />
-    </div>
-  );
-
-  if (error) return (
-    <div className="min-h-screen">
-      <ErrorState />
-    </div>
-  );
+  // Initial data loads under the branded preloader; nothing to render until ready.
+  if (error || !ready) return null;
 
   return (
     <div className="min-h-screen">
